@@ -10,10 +10,12 @@ import (
 	"devtrack/internal/auth"
 	"devtrack/internal/config"
 	"devtrack/internal/database"
+	"devtrack/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 func fmtUUID(b [16]byte) string {
@@ -146,6 +148,39 @@ func (h *AuthHandler) Login(c *gin.Context) {
 			"full_name": user.FullName,
 			"role":      user.Role,
 		},
+	})
+
+}
+func (h *AuthHandler) Me(c *gin.Context) {
+	claims, ok := middleware.ClaimsFromContext(c)
+	if !ok {
+		log.Printf("me: no claims in context (route missing AuthRequired middleware?)")
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	var userID pgtype.UUID
+	if err := userID.Scan(claims.UserID); err != nil {
+		log.Printf("me:failed to get userID: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	user, err := h.queries.GetUserByID(c.Request.Context(), userID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+			return
+		}
+		log.Printf("me: get user by ID err: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Internal Server Error",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"id":        claims.UserID,
+		"email":     user.Email,
+		"full_name": user.FullName,
+		"role":      user.Role,
 	})
 
 }

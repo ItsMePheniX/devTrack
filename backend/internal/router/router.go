@@ -1,6 +1,8 @@
 package router
 
 import (
+	"fmt"
+
 	"devtrack/internal/config"
 	"devtrack/internal/database"
 	"devtrack/internal/handlers"
@@ -8,7 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func Setup(cfg *config.Config, queries *database.Queries) *gin.Engine {
+func Setup(cfg *config.Config, queries *database.Queries) (*gin.Engine, error) {
 	if cfg.Environment == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -16,7 +18,10 @@ func Setup(cfg *config.Config, queries *database.Queries) *gin.Engine {
 
 	r.GET("/health", handlers.HealthCheck)
 
-	authHandler := handlers.NewAuthHandler(queries, cfg)
+	authHandler, err := handlers.NewAuthHandler(queries, cfg)
+	if err != nil {
+		return nil, fmt.Errorf("create auth handler: %w", err)
+	}
 
 	v1 := r.Group("/api/v1")
 	{
@@ -26,5 +31,5 @@ func Setup(cfg *config.Config, queries *database.Queries) *gin.Engine {
 			authRoutes.POST("/login", authHandler.Login)
 		}
 	}
-	return r
+	return r, nil
 }
