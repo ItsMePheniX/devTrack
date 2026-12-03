@@ -6,6 +6,7 @@ import (
 	"devtrack/internal/config"
 	"devtrack/internal/database"
 	"devtrack/internal/handlers"
+	"devtrack/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -30,6 +31,12 @@ func Setup(cfg *config.Config, queries *database.Queries) (*gin.Engine, error) {
 			authRoutes.POST("/register", authHandler.Register)
 			authRoutes.POST("/login", authHandler.Login)
 		}
+		protected := v1.Group("")
+		protected.Use(middleware.AuthRequired(cfg.JWTSecret))
+		{
+			protected.GET("/me", authHandler.Me)
+		}
+
 	}
 	return r, nil
 }
