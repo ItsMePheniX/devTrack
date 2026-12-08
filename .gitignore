@@ -1,4 +1,5 @@
 .env
 /backend/.env
+/backend/api
 /frontend/.env
 .claude
