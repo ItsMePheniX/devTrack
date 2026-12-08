@@ -98,7 +98,7 @@ frontend/
       palette/    command palette
       shortcuts/  registry, key listener, `?` sheet
       auth/       login and register forms, token storage
-    ui/           shadcn/ui components (copied into the repo)
+    ui/           hand-written components (Tailwind, native <dialog>)
     main.tsx
   e2e/            Playwright tests
 ```
@@ -154,11 +154,13 @@ invalidates `jobs` and `board`.
 ### Agent job freshness
 
 There is no server push yet. Job queries poll every 5 seconds while any job in view
-is `queued` or `running`, and stop polling otherwise.
+is `queued` or `running`, and stop polling otherwise. The reviews inbox (and the
+sidebar badge) refetches its `awaiting_review` lists every 15 seconds.
 
 ### Local development
 
-Vite's dev server proxies `/api` to `http://localhost:8080`, so the browser makes
+Vite's dev server proxies `/api` to `DEVTRACK_API_URL` (default `http://localhost:8080`,
+the Podman pod; `http://localhost:8000` for `go run`), so the browser makes
 same-origin requests and the backend's CORS list doesn't need the dev origin.
 
 ## Error handling
@@ -188,16 +190,24 @@ the idempotency key.
   register, create a project, create two tasks with a dependency, move a card,
   hand a task to an agent, simulate the agent with its API key (claim, result),
   approve the job in Reviews.
-- `scripts/ci.sh` gains a frontend step: typecheck, lint, unit tests.
+- `scripts/ci.sh` gains a frontend step: typecheck and unit tests. There is no
+  separate linter; `tsc` runs in strict mode with unused-code checks.
 
-## Dependencies (approved 2026-12-08)
+## Dependencies (approved 2026-12-08, revised in the implementation plan)
 
 Runtime: `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`,
-`@dnd-kit/react`, `@dnd-kit/helpers`, `@xyflow/react`, `cmdk`, `sonner`,
-Radix primitives pulled in by shadcn/ui components.
+`@dnd-kit/react`, `@xyflow/react`, `cmdk`, `sonner`.
 
-Build and dev: `vite`, `typescript`, `tailwindcss`, `vitest`,
-`@testing-library/react`, `@playwright/test`.
+Build and dev: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`,
+`@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`, `vitest`, `jsdom`,
+`@testing-library/react`, `@testing-library/dom`, `@playwright/test`.
+
+Changes from the first list: `@dnd-kit/helpers` and shadcn/ui (with its Radix,
+`clsx`, `tailwind-merge` and `class-variance-authority` dependencies) are dropped;
+UI components are hand-written instead. The six added dev packages are the
+tooling the approved ones need (React and Tailwind Vite plugins, React types, a
+DOM for Vitest, and the Testing Library peer dependency). Routing is code-based,
+so the TanStack Router codegen plugin isn't needed.
 
 Adding any package not on this list needs the user's approval first.
 
@@ -205,8 +215,10 @@ Adding any package not on this list needs the user's approval first.
 
 After the app works locally: a third container in the Podman pod
 (`deploy/devtrack.yaml`). A multi-stage `frontend/Containerfile` builds the static
-files and serves them with Caddy, which also forwards `/api` to `localhost:8080`.
-Only Caddy's port is published to the host.
+files and serves them with Caddy, which also forwards `/api`, `/health` and
+`/ready` to the API on `localhost:8000` inside the pod. Caddy takes over host
+port 8080 from the API, so `http://localhost:8080/api/...` keeps working; the API
+port is no longer published directly. Postgres stays on 5433 for local tools.
 
 ## Out of scope for v1
 
