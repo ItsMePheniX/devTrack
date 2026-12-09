@@ -1,0 +1,12 @@
+info:
+  name: 06 Variants
+  type: folder
+  seq: 6
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+docs: |-
+  Alternatives to steps in 05 Agent Flow. Each needs the job in the right state (see each request's docs).

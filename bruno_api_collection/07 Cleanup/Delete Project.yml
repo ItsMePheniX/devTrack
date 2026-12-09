@@ -1,0 +1,19 @@
+info:
+  name: Delete Project
+  type: http
+  seq: 3
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}"
+  auth: inherit
+
+docs: |-
+  Admins only. Deletes its tasks and jobs too.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

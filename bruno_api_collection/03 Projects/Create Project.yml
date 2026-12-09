@@ -1,0 +1,33 @@
+info:
+  name: Create Project
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/workspaces/{{workspace}}/projects"
+  body:
+    type: json
+    data: |-
+      {
+        "key": "API",
+        "name": "Backend API",
+        "description": "net/http rewrite"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("projectId", res.body.id); }
+
+docs: |-
+  Saves {{projectId}}. key: 2-10 letters/digits, unique per workspace.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

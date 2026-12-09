@@ -1,0 +1,25 @@
+info:
+  name: Rotate Agent Key
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/workspaces/{{workspace}}/agents/{{agentId}}/rotate-key"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) { bru.setVar("agentKey", res.body.api_key); }
+
+docs: |-
+  Saves the new {{agentKey}}. The old key stops working immediately.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

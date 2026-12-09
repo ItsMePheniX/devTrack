@@ -1,0 +1,26 @@
+info:
+  name: Request Changes
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent-jobs/{{jobId}}/review"
+  body:
+    type: json
+    data: |-
+      {
+        "decision": "request_changes",
+        "note": "Please add error handling tests"
+      }
+  auth: inherit
+
+docs: |-
+  Instead of Approve (job must be awaiting_review). The job goes back to the queue with the note; the agent claims it again.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,32 @@
+info:
+  name: Add Member
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/workspaces/{{workspace}}/members"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{memberEmail}}",
+        "role": "member"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("memberId", res.body.user_id); }
+
+docs: |-
+  Team workspaces only; the user must already be registered. role: admin or member. Saves {{memberId}}.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,24 @@
+info:
+  name: Comment (agent)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tasks/{{taskId}}/comments"
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Started work, schema looks fine"
+      }
+  auth:
+    type: bearer
+    token: "{{agentKey}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

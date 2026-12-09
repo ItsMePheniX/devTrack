@@ -1,0 +1,32 @@
+info:
+  name: Hand Task To Agent
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tasks/{{taskId}}/agent-jobs"
+  body:
+    type: json
+    data: |-
+      {
+        "agent_id": "{{agentId}}",
+        "rules": "Write tests first. Don't change the schema."
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("jobId", res.body.id); }
+
+docs: |-
+  The drag-to-agent action. Saves {{jobId}}. 429 if the agent's queue is full, 409 if the task is blocked or already has a job.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

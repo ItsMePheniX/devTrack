@@ -1,0 +1,13 @@
+info:
+  name: 05 Agent Flow
+  type: folder
+  seq: 5
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+docs: |-
+  Human-in-the-loop flow, in order. Requests marked (agent) use {{agentKey}};
+  the rest use your {{token}}.

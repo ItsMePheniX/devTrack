@@ -1,0 +1,9 @@
+info:
+  name: 07 Cleanup
+  type: folder
+  seq: 7
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"

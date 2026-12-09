@@ -1,0 +1,39 @@
+info:
+  name: Login
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "{{email}}",
+        "password": "{{password}}"
+      }
+  auth:
+    type: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status < 300) {
+          bru.setVar("token", res.body.token);
+          // The refresh token comes only as an httpOnly cookie; keep it for Refresh/Logout.
+          const sc = [].concat(res.headers["set-cookie"] || []).join(";");
+          const m = sc.match(/devtrack_refresh=([^;]*)/);
+          if (m) bru.setVar("refreshCookie", m[1]);
+        }
+
+docs: |-
+  Saves {{token}} (access token, valid ~15 min) and {{refreshCookie}} (the refresh token from the Set-Cookie header). When {{token}} expires, run Refresh.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

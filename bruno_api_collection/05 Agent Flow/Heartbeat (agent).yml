@@ -1,0 +1,21 @@
+info:
+  name: Heartbeat (agent)
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent/jobs/{{jobId}}/heartbeat"
+  auth:
+    type: bearer
+    token: "{{agentKey}}"
+
+docs: |-
+  Extends the lease. 409 lease_lost = cancelled or expired; the agent should stop.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

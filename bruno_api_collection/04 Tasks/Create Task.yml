@@ -1,0 +1,32 @@
+info:
+  name: Create Task
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/tasks"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Build endpoint",
+        "priority": "MEDIUM"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("taskId", res.body.id); bru.setVar("taskVersion", res.body.version); }
+
+docs: |-
+  Saves {{taskId}}.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

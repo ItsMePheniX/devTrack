@@ -1,0 +1,19 @@
+info:
+  name: Cancel Job
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent-jobs/{{jobId}}/cancel"
+  auth: inherit
+
+docs: |-
+  Any open job. Task goes back to TODO.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

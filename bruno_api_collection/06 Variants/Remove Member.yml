@@ -1,0 +1,19 @@
+info:
+  name: Remove Member
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/workspaces/{{workspace}}/members/{{memberId}}"
+  auth: inherit
+
+docs: |-
+  The owner can't be removed.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

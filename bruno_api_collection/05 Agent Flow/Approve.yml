@@ -1,0 +1,26 @@
+info:
+  name: Approve
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent-jobs/{{jobId}}/review"
+  body:
+    type: json
+    data: |-
+      {
+        "decision": "approve",
+        "note": "LGTM"
+      }
+  auth: inherit
+
+docs: |-
+  Task moves to DONE. Alternatives are in 06 Variants.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

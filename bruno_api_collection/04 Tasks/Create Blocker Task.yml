@@ -1,0 +1,36 @@
+info:
+  name: Create Blocker Task
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/tasks"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Design schema",
+        "priority": "HIGH",
+        "flags": [
+          "backend"
+        ],
+        "estimated_hours": 4
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("blockerId", res.body.id); bru.setVar("blockerVersion", res.body.version); }
+
+docs: |-
+  Saves {{blockerId}}. Optional fields: description, assignee_id, due_date, blocked_by (list of task IDs).
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

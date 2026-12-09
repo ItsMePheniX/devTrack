@@ -1,0 +1,19 @@
+info:
+  name: Board
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/projects/{{projectId}}/board"
+  auth: inherit
+
+docs: |-
+  Columns TODO, IN_PROGRESS, IN_REVIEW, DONE.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
