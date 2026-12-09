@@ -16,8 +16,6 @@ human review step.
 - Dense, dark-first UI with monospace task keys (`API-12`).
 - The graph and the agent review queue are first-class screens, not hidden extras.
 
-Claude writes the frontend code; the user reviews it and reads React/TypeScript.
-
 ## Decision
 
 Vite + React + TypeScript single-page app, served as static files.
