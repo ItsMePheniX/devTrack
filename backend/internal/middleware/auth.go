@@ -1,44 +1,46 @@
 package middleware
 
 import (
-	"devtrack/internal/auth"
+	"context"
+	"errors"
+	"log/slog"
 	"net/http"
-	"strings"
 
-	"github.com/gin-gonic/gin"
+	"devtrack/internal/auth"
+	"devtrack/internal/httpx"
 )
 
-const errUnauthorized = "unauthorized"
-const claimKey = "authClaims"
+// ErrBadCredentials is returned by a Resolver when the token is unknown,
+// expired or malformed. Any other error is treated as a server failure.
+var ErrBadCredentials = errors.New("bad credentials")
 
-func AuthRequired(secret string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		authorization := c.GetHeader("Authorization")
-		token, found := strings.CutPrefix(authorization, "Bearer ")
+// Resolver turns a bearer token into a principal (JWT for humans, API key
+// for agents). It lives outside this package because it needs the database.
+type Resolver func(ctx context.Context, token string) (auth.Principal, error)
 
-		if !found {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": errUnauthorized})
-			return
-		}
-		if token == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": errUnauthorized})
-			return
-		}
-		claims, err := auth.ValidateToken(token, secret)
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": errUnauthorized})
-			return
-		}
-		c.Set(claimKey, claims)
-		c.Next()
+// Authenticate rejects requests without valid credentials and stores the
+// principal in the context for handlers (auth.PrincipalFrom).
+func Authenticate(log *slog.Logger, resolve Resolver) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			token, ok := BearerToken(r)
+			if !ok {
+				w.Header().Set("WWW-Authenticate", `Bearer realm="devtrack"`)
+				httpx.WriteError(w, httpx.Unauthorized("missing bearer token"))
+				return
+			}
+			p, err := resolve(r.Context(), token)
+			if err != nil {
+				if errors.Is(err, ErrBadCredentials) {
+					w.Header().Set("WWW-Authenticate", `Bearer realm="devtrack", error="invalid_token"`)
+					httpx.WriteError(w, httpx.Unauthorized("invalid or expired credentials"))
+					return
+				}
+				log.ErrorContext(r.Context(), "resolve principal", "err", err)
+				httpx.WriteError(w, &httpx.Error{Status: 500, Code: "internal_error", Message: "internal server error"})
+				return
+			}
+			next.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), p)))
+		})
 	}
-}
-
-func ClaimsFromContext(c *gin.Context) (*auth.Claims, bool) {
-	v, ok := c.Get(claimKey)
-	if !ok {
-		return nil, false
-	}
-	claims, ok := v.(*auth.Claims)
-	return claims, ok
 }

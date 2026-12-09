@@ -1,0 +1,32 @@
+info:
+  name: Finish Blocker
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v1/tasks/{{blockerId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{blockerVersion}},
+        "status": "DONE"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) { bru.setVar("blockerVersion", res.body.version); }
+
+docs: |-
+  Moves the blocker to DONE, which unblocks {{taskId}}.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

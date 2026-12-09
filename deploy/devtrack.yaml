@@ -1,0 +1,152 @@
+# devTrack local deployment for Podman (Kubernetes YAML).
+#
+#   podman kube play deploy/secrets.yaml     # once: creates the secret
+#   podman kube play deploy/devtrack.yaml    # starts the pod
+#   podman kube down deploy/devtrack.yaml    # stops it (data volume is kept)
+#
+# Or use the Makefile at the repo root: make up / make down / make logs.
+#
+# One pod, three containers. Containers in a pod share a network namespace,
+# so the API reaches Postgres at localhost:5432. The host sees the app
+# (frontend and /api) on localhost:8080 and Postgres on 127.0.0.1:5433 (for
+# pgAdmin). The same file format runs on a real Kubernetes cluster, where you'd split the database out into its own managed service.
+
+# Named volume for Postgres data; survives "kube down" and restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: devtrack-pgdata
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: devtrack
+  labels:
+    app: devtrack
+spec:
+  restartPolicy: Always
+  containers:
+    # ---- database ------------------------------------------------------
+    - name: postgres
+      image: docker.io/library/postgres:17
+      # Published on the host for local development (go run, pgAdmin) on
+      # 5433, so it doesn't clash with a Postgres installed on the Mac (5432).
+      # Bound to 127.0.0.1 only: not reachable from other machines.
+      ports:
+        - containerPort: 5432
+          hostPort: 5433
+          hostIP: 127.0.0.1
+      env:
+        - name: POSTGRES_DB
+          value: devtrack
+        - name: POSTGRES_USER
+          value: devtrack
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: POSTGRES_PASSWORD
+      volumeMounts:
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+      readinessProbe:
+        exec:
+          command: [pg_isready, -U, devtrack, -d, devtrack]
+        initialDelaySeconds: 5
+        periodSeconds: 5
+      resources:
+        limits:
+          memory: 512Mi
+
+    # ---- API -----------------------------------------------------------
+    # Built locally first: podman build -t devtrack-api backend
+    - name: api
+      image: localhost/devtrack-api:latest
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 8000
+      env:
+        - name: ENV
+          value: production
+        - name: PORT
+          value: "8000"
+        - name: ALLOWED_ORIGINS
+          value: http://localhost:5173
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: DATABASE_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: JWT_SECRET
+        # Sign in with Google/GitHub. Off unless the keys below are in the
+        # secret; callback URLs are PUBLIC_URL + /api/v1/auth/oauth/{google,github}/callback.
+        - name: PUBLIC_URL
+          value: http://localhost:8080
+        - name: GOOGLE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: GOOGLE_CLIENT_ID
+              optional: true
+        - name: GOOGLE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: GOOGLE_CLIENT_SECRET
+              optional: true
+        - name: GITHUB_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: GITHUB_CLIENT_ID
+              optional: true
+        - name: GITHUB_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: devtrack-secrets
+              key: GITHUB_CLIENT_SECRET
+              optional: true
+      # The API retries the database on startup, so start order between
+      # the two containers doesn't matter.
+      livenessProbe:
+        exec:
+          command: [/app/api, healthcheck]
+        initialDelaySeconds: 10
+        periodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+      resources:
+        limits:
+          memory: 256Mi
+
+    # ---- web -----------------------------------------------------------
+    # Built locally first: podman build -t devtrack-web frontend
+    # Serves the frontend and forwards /api, /health and /ready to the API.
+    - name: web
+      image: localhost/devtrack-web:latest
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 8080
+          hostPort: 8080
+          hostIP: 127.0.0.1
+      securityContext:
+        allowPrivilegeEscalation: false
+      resources:
+        limits:
+          memory: 128Mi
+
+  volumes:
+    - name: pgdata
+      persistentVolumeClaim:
+        claimName: devtrack-pgdata

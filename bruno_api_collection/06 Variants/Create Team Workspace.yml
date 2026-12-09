@@ -1,0 +1,32 @@
+info:
+  name: Create Team Workspace
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/workspaces"
+  body:
+    type: json
+    data: |-
+      {
+        "slug": "my-team",
+        "name": "My Team"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("workspace", res.body.slug); }
+
+docs: |-
+  Switches {{workspace}} to the team workspace. Run 01 Auth/Me to switch back to the personal one.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

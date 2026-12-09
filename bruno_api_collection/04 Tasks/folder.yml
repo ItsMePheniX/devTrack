@@ -1,0 +1,12 @@
+info:
+  name: 04 Tasks
+  type: folder
+  seq: 4
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+docs: |-
+  Run in order: two tasks, a dependency between them, then finish the blocker so the other can move.

@@ -1,0 +1,32 @@
+info:
+  name: Move Task
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v1/tasks/{{taskId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "version": {{taskVersion}},
+        "status": "IN_PROGRESS"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 200) { bru.setVar("taskVersion", res.body.version); }
+
+docs: |-
+  Kanban move. version must match what you last read (409 version_conflict). 409 task_blocked while blockers aren't DONE.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

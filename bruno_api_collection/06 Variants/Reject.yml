@@ -1,0 +1,26 @@
+info:
+  name: Reject
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent-jobs/{{jobId}}/review"
+  body:
+    type: json
+    data: |-
+      {
+        "decision": "reject",
+        "note": "Wrong approach"
+      }
+  auth: inherit
+
+docs: |-
+  Instead of Approve. Task goes back to TODO, unassigned.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

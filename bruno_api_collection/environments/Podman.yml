@@ -1,0 +1,22 @@
+name: Podman (make up)
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+    enabled: true
+    secret: false
+    description: API running in the podman pod
+  - name: email
+    value: you@example.com
+    enabled: true
+    secret: false
+    description: Account used by Register and Login
+  - name: password
+    value: ''
+    enabled: true
+    secret: true
+    description: 8-72 characters. Secret, so Bruno keeps it out of this file
+  - name: memberEmail
+    value: teammate@example.com
+    enabled: true
+    secret: false
+    description: An existing user to add to a team workspace

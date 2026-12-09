@@ -1,0 +1,21 @@
+info:
+  name: Logout All
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/logout-all"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+docs: |-
+  Ends every session of this user on every device. Needs a valid {{token}}, so run Login first if Logout already ran.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,28 @@
+info:
+  name: Report Success (agent)
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent/jobs/{{jobId}}/result"
+  body:
+    type: json
+    data: |-
+      {
+        "outcome": "success",
+        "output": "Implemented endpoint, PR #12"
+      }
+  auth:
+    type: bearer
+    token: "{{agentKey}}"
+
+docs: |-
+  Job moves to awaiting_review, task to IN_REVIEW.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

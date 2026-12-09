@@ -1,0 +1,31 @@
+info:
+  name: Create Agent
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/workspaces/{{workspace}}/agents"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "coder-bot"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) { bru.setVar("agentId", res.body.agent.id); bru.setVar("agentKey", res.body.api_key); }
+
+docs: |-
+  Saves {{agentId}} and {{agentKey}}. The key is only shown once.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

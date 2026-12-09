@@ -1,3 +1,8 @@
 .env
 /backend/.env
+/backend/api
 /frontend/.env
+/frontend/tsconfig.tsbuildinfo
+/deploy/secrets.yaml
+# Runtime files an editor extension drops into the repo; not project code.
+/.github/modernize/

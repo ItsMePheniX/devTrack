@@ -1,0 +1,28 @@
+info:
+  name: Report Failure (agent)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/agent/jobs/{{jobId}}/result"
+  body:
+    type: json
+    data: |-
+      {
+        "outcome": "failure",
+        "output": "Tests failing"
+      }
+  auth:
+    type: bearer
+    token: "{{agentKey}}"
+
+docs: |-
+  Instead of Report Success (job must be running). Requeued while attempts remain, then failed.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

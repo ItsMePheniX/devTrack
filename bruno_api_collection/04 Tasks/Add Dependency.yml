@@ -1,0 +1,25 @@
+info:
+  name: Add Dependency
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tasks/{{taskId}}/dependencies"
+  body:
+    type: json
+    data: |-
+      {
+        "blocker_id": "{{blockerId}}"
+      }
+  auth: inherit
+
+docs: |-
+  {{taskId}} is now blocked by {{blockerId}}. 409 dependency_cycle or dependency_exists.
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
