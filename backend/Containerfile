@@ -1,0 +1,36 @@
+# Container image for the devTrack API. Works with Podman and Docker:
+#   podman build -t devtrack-api .
+#
+# Two stages: compile in the full Go image, then copy only the static binary
+# into a minimal runtime image (no shell, no package manager, non-root user).
+# The final image is small and has very little attack surface.
+
+# ---- build stage -------------------------------------------------------
+FROM docker.io/library/golang:1.26 AS build
+WORKDIR /src
+
+# Download modules first, in their own layer, so editing source code doesn't
+# re-download them on every build (layer caching).
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+# CGO_ENABLED=0 gives a fully static binary that runs without libc.
+# -trimpath drops local paths; -s -w strips debug info to shrink it.
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
+
+# ---- runtime stage -----------------------------------------------------
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/api /app/api
+
+# Production defaults; DATABASE_URL and JWT_SECRET must come from the
+# environment (a secret), never baked into the image.
+ENV ENV=production PORT=8000
+EXPOSE 8000
+USER nonroot:nonroot
+
+# The image has no curl or shell, so the binary checks itself.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["/app/api", "healthcheck"]
+
+ENTRYPOINT ["/app/api"]

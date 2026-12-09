@@ -1,0 +1,9 @@
+# Keep the build context small and secrets out of the image.
+.env
+.env.*
+!.env.example
+api
+*.test
+*.out
+.git
+.DS_Store
