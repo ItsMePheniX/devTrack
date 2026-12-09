@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- devTrack mark: two tasks (outlined) feed into one ready task (blue). Same shapes as src/ui/Logo.tsx. -->
+  <rect width="48" height="48" rx="11" fill="#111113"/>
+  <path d="M19.5 17.5 L34 24 M19.5 30.5 L34 24" stroke="#71717a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="14" cy="15" r="4.5" fill="none" stroke="#e4e4e7" stroke-width="3"/>
+  <circle cx="14" cy="33" r="4.5" fill="none" stroke="#e4e4e7" stroke-width="3"/>
+  <circle cx="34" cy="24" r="7" fill="#2563eb"/>
+</svg>
